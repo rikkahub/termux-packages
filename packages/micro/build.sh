@@ -3,10 +3,10 @@ TERMUX_PKG_DESCRIPTION="Modern and intuitive terminal-based text editor"
 TERMUX_PKG_LICENSE="MIT"
 TERMUX_PKG_MAINTAINER="@termux"
 TERMUX_PKG_VERSION="2.0.15"
-TERMUX_PKG_REVISION=2
+TERMUX_PKG_REVISION=3
 TERMUX_PKG_AUTO_UPDATE=true
 TERMUX_PKG_UPDATE_TAG_TYPE="latest-release-tag"
-TERMUX_PKG_SRCURL=git+https://github.com/zyedidia/micro
+TERMUX_PKG_SRCURL="git+https://github.com/zyedidia/micro"
 
 termux_step_make() {
 	return

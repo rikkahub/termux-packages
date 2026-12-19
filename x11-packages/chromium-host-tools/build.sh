@@ -2,9 +2,10 @@ TERMUX_PKG_HOMEPAGE=https://www.chromium.org/Home
 TERMUX_PKG_DESCRIPTION="Chromium web browser (Host tools)"
 TERMUX_PKG_LICENSE="BSD 3-Clause"
 TERMUX_PKG_MAINTAINER="@licy183"
-TERMUX_PKG_VERSION="155.0.8059.84"
+TERMUX_PKG_GENERATE_REPOLOGY_METADATA=false
+TERMUX_PKG_VERSION="159.0.8154.112"
 TERMUX_PKG_SRCURL="https://github.com/chromium-linux-tarballs/chromium-tarballs/releases/download/$TERMUX_PKG_VERSION/chromium-$TERMUX_PKG_VERSION-linux.tar.xz"
-TERMUX_PKG_SHA256=927e7813bbe4c35e28e31b376a1eb17057068d329dc780722ec21b37186a0507
+TERMUX_PKG_SHA256=3a8baafad4d3c8d02d4be08255a64494e5f00487aaeb678a1a15f33b91d8b9ba
 TERMUX_PKG_DEPENDS="atk, cups, dbus, fontconfig, gtk3, krb5, libc++, libevdev, libxkbcommon, libminizip, libnss, libx11, mesa, openssl, pango, pipewire, pulseaudio, zlib"
 TERMUX_PKG_BUILD_DEPENDS="libffi-static"
 # Chromium doesn't support i686 on Linux.
@@ -27,7 +28,10 @@ termux_pkg_auto_update() {
 	fi
 
 	local tmpdir="$(mktemp -d)"
-	curl -sLo "${tmpdir}/tmpfile" "https://github.com/chromium-linux-tarballs/chromium-tarballs/releases/download/$latest_version/chromium-$latest_version-linux.tar.xz"
+	if ! curl -fsLo "${tmpdir}/tmpfile" "https://github.com/chromium-linux-tarballs/chromium-tarballs/releases/download/$latest_version/chromium-$latest_version-linux.tar.xz"; then
+		rm -fr "${tmpdir}"
+		return 0
+	fi
 	local sha="$(sha256sum "${tmpdir}/tmpfile" | cut -d ' ' -f 1)"
 	rm -fr "${tmpdir}"
 	printf '%s\n' 'INFO: Generated checksums:' "${sha}"
@@ -133,6 +137,8 @@ EOF
 	ln -sf $(command -v java) third_party/jdk/current/bin/
 	mkdir -p third_party/dawn/tools/golang/linux-amd64/bin/
 	ln -sf $(command -v go) third_party/dawn/tools/golang/linux-amd64/bin/
+	mkdir -p third_party/cpython3/host/bin
+	ln -sf $(command -v python3) third_party/cpython3/host/bin/
 
 	# Install nodejs
 	if [ ! -f "third_party/node/linux/node-linux-x64/bin/node" ]; then
@@ -265,6 +271,7 @@ use_custom_libcxx_for_host = true
 use_clang_modules = false
 use_allocator_shim = false
 use_partition_alloc_as_malloc = false
+use_alloc_token = false
 enable_backup_ref_ptr_slow_checks = false
 enable_dangling_raw_ptr_checks = false
 enable_dangling_raw_ptr_feature_flag = false
@@ -277,8 +284,7 @@ use_ozone = true
 ozone_auto_platforms = false
 ozone_platform = \"x11\"
 ozone_platform_x11 = true
-# TODO: Enable wayland
-ozone_platform_wayland = false
+ozone_platform_wayland = true
 ozone_platform_headless = true
 angle_enable_vulkan = true
 angle_enable_swiftshader = true
@@ -310,7 +316,7 @@ use_jumbo_build = true
 # Compile pdfium as a static library
 pdf_is_complete_lib = true
 # Disable v8's metagen
-v8_use_metagen_instance_types = false
+v8_use_metagen = false
 " > $_common_args_file
 
 	if [ "$TERMUX_ARCH" = "arm" ]; then

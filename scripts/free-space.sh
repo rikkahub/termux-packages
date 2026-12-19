@@ -11,6 +11,9 @@ if [ "${CI-false}" != "true" ]; then
 	echo "ERROR: not running on CI, not deleting system files to free space!"
 	exit 1
 else
+	sudo dpkg-divert --local --rename --add /usr/sbin/update-initramfs
+	sudo ln -s /bin/true /usr/sbin/update-initramfs
+
 	# shellcheck disable=SC2046
 	df -h .
 	sudo apt purge -yq --allow-remove-essential $(
@@ -36,7 +39,7 @@ else
 		# microsoft-edge-stable already removed by the deps in the above apt purge
 
 	# Directories
-	sudo rm -rf /opt/ghc /opt/az /opt/hostedtoolcache /opt/actionarchivecache /opt/runner-cache
+	sudo rm -rf /opt/ghc /opt/az /opt/hostedtoolcache /opt/actionarchivecache
 	sudo rm -rf /opt/pipx /usr/share/dotnet /usr/share/swift /usr/share/miniconda /usr/share/az_* /usr/share/gradle-* /usr/share/java /home/runner/.rustup
 	sudo rm -rf /etc/skel /home/packer /home/linuxbrew
 	sudo rm -rf /usr/local /usr/src/

@@ -2,9 +2,9 @@ TERMUX_PKG_HOMEPAGE=https://github.com/ayn2op/discordo
 TERMUX_PKG_DESCRIPTION="A lightweight, secure, and feature-rich Discord terminal client"
 TERMUX_PKG_LICENSE="GPL-3.0"
 TERMUX_PKG_MAINTAINER="@termux"
-TERMUX_PKG_VERSION="2026.10.03+gf7180f87"
+TERMUX_PKG_VERSION="2026.11.17+g976d7584"
 TERMUX_PKG_SRCURL="https://github.com/ayn2op/discordo/archive/${TERMUX_PKG_VERSION##*+g}.tar.gz"
-TERMUX_PKG_SHA256=246bf1d16c4d887454d3dd5cce156d78f18a623da8633fd1405d483f090afff0
+TERMUX_PKG_SHA256=8b3da86d3ebe94df4b025593b9dea9a3e5b3d4b2f54cb7d510334b8ad32ce002
 TERMUX_PKG_BUILD_IN_SRC=true
 TERMUX_PKG_AUTO_UPDATE=true
 
@@ -47,6 +47,7 @@ termux_pkg_auto_update() {
 	response="$(curl -sL \
 		-H "X-GitHub-Api-Version: 2026-03-10" \
 		-H "Accept: application/vnd.github+json" \
+		-H "Authorization: token ${GITHUB_TOKEN}" \
 		"https://api.github.com/repos/ayn2op/discordo/commits/HEAD"
 	)"
 
@@ -62,8 +63,8 @@ termux_pkg_auto_update() {
 			echo "Date: $latest_commit_date"
 			echo "SHA:  $latest_commit_sha"
 			jq . <<< "$response"
-			return
 		} | tee "${GITHUB_STEP_SUMMARY:-/dev/null}" >&2
+		return
 	fi
 
 	# Massage the date into shape.

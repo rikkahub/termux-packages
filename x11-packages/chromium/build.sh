@@ -2,14 +2,14 @@ TERMUX_PKG_HOMEPAGE=https://www.chromium.org/Home
 TERMUX_PKG_DESCRIPTION="Chromium web browser"
 TERMUX_PKG_LICENSE="BSD 3-Clause"
 TERMUX_PKG_MAINTAINER="@licy183"
-TERMUX_PKG_VERSION=155.0.8059.79
+TERMUX_PKG_VERSION="159.0.8154.107"
 TERMUX_PKG_SRCURL="https://github.com/chromium-linux-tarballs/chromium-tarballs/releases/download/$TERMUX_PKG_VERSION/chromium-$TERMUX_PKG_VERSION-linux.tar.xz"
-TERMUX_PKG_SHA256=a13680be9cd424a6f47cc7656186ab9334ea64cb8aa59c0134ed021d7dc76d12
+TERMUX_PKG_SHA256=393c87b5e5d2d7c4a4ee6c2f69bdb744ae4b08c5edce2b66c206028010f1eff7
 TERMUX_PKG_DEPENDS="atk, cups, dbus, fontconfig, gtk3, krb5, libc++, libevdev, libxkbcommon, libminizip, libnss, libx11, mesa, openssl, pango, pipewire, pulseaudio, zlib"
 TERMUX_PKG_BUILD_DEPENDS="chromium-host-tools, libffi-static"
 # Chromium doesn't support i686 on Linux.
 TERMUX_PKG_EXCLUDED_ARCHES="i686"
-TERMUX_PKG_AUTO_UPDATE=false
+TERMUX_PKG_AUTO_UPDATE=true
 TERMUX_PKG_ON_DEVICE_BUILD_NOT_SUPPORTED=true
 
 SYSTEM_LIBRARIES="    fontconfig"
@@ -24,33 +24,17 @@ termux_pkg_auto_update() {
 		return 0
 	fi
 
-	local tmpdir="$(mktemp -d)"
-	curl -sLo "${tmpdir}/tmpfile" "https://github.com/chromium-linux-tarballs/chromium-tarballs/releases/download/$latest_version/chromium-$latest_version-linux.tar.xz"
-	local sha="$(sha256sum "${tmpdir}/tmpfile" | cut -d ' ' -f 1)"
-	rm -fr "${tmpdir}"
-	printf '%s\n' 'INFO: Generated checksums:' "${sha}"
-
-	local e=0
-	local uptime_now=$(cat /proc/uptime)
-	local uptime_s="${uptime_now//.*}"
-	local uptime_h_limit=1
-	local uptime_s_limit=$((uptime_h_limit*60*60))
-	[[ -z "${uptime_s}" ]] && [[ "$(uname -o)" != "Android" ]] && e=1
-	[[ "${uptime_s}" == 0 ]] && [[ "$(uname -o)" != "Android" ]] && e=1
-	[[ "${uptime_s}" -gt "${uptime_s_limit}" ]] && e=1
-
-	if [[ "${e}" != 0 ]]; then
-		cat <<- EOL >&2
-		WARN: Auto update failure!
-		latest_version=${latest_version}
-		uptime_now=${uptime_now}
-		uptime_s=${uptime_s}
-		uptime_s_limit=${uptime_s_limit}
-		EOL
-		return
+	if ! curl -fsL "https://packages-cf.termux.dev/apt/termux-x11/dists/x11/main/binary-aarch64/Packages" |
+		awk -v version="${latest_version}" '
+			/^Package: chromium-host-tools$/, /^$/ { split($2, v, "-"); if ($1 == "Version:" && v[1] == version) found = 1 }
+			END { exit !found }
+		'; then
+		echo "INFO: chromium-host-tools ${latest_version} is not published yet."
+		return 0
 	fi
 
-	termux_pkg_upgrade_version "${latest_version}"
+	termux_error_exit \
+		"Chromium Stable version ${latest_version} is available. Please update manually."
 }
 
 termux_step_post_get_source() {
@@ -144,6 +128,8 @@ EOF
 	ln -sf $(command -v java) third_party/jdk/current/bin/
 	mkdir -p third_party/dawn/tools/golang/linux-amd64/bin/
 	ln -sf $(command -v go) third_party/dawn/tools/golang/linux-amd64/bin/
+	mkdir -p third_party/cpython3/host/bin
+	ln -sf $(command -v python3) third_party/cpython3/host/bin/
 
 	# Install nodejs
 	if [ ! -f "third_party/node/linux/node-linux-x64/bin/node" ]; then
@@ -276,6 +262,7 @@ use_custom_libcxx_for_host = true
 use_clang_modules = false
 use_allocator_shim = false
 use_partition_alloc_as_malloc = false
+use_alloc_token = false
 enable_backup_ref_ptr_slow_checks = false
 enable_dangling_raw_ptr_checks = false
 enable_dangling_raw_ptr_feature_flag = false
@@ -288,8 +275,7 @@ use_ozone = true
 ozone_auto_platforms = false
 ozone_platform = \"x11\"
 ozone_platform_x11 = true
-# TODO: Enable wayland
-ozone_platform_wayland = false
+ozone_platform_wayland = true
 ozone_platform_headless = true
 angle_enable_vulkan = true
 angle_enable_swiftshader = true
@@ -321,7 +307,7 @@ use_jumbo_build = true
 # Compile pdfium as a static library
 pdf_is_complete_lib = true
 # Disable v8's metagen
-v8_use_metagen_instance_types = false
+v8_use_metagen = false
 " > $_common_args_file
 
 	if [ "$TERMUX_ARCH" = "arm" ]; then
@@ -408,7 +394,6 @@ termux_step_make_install() {
 		chrome_crashpad_handler
 		headless_shell
 		chromedriver
-		generate_colors_info
 
 		# Resource files
 		chrome_100_percent.pak
@@ -474,6 +459,9 @@ termux_step_make_install() {
 		-e 's/@@usr_bin_symlink_name/chromium-browser/g' \
 		-e 's|@@uri_scheme|x-scheme-handler/chromium;|g' \
 		-e 's/@@extra_desktop_entries//g' \
+		-e "s|@@desktop_exec|$TERMUX_PREFIX/bin/chromium-browser|g" \
+		-e 's|@@startup_wm_class|Chromium-browser|g' \
+		-e 's|@@desktop_icon|chromium|g' \
 		-e "s|Exec=/usr/bin|Exec=$TERMUX_PREFIX/bin|g" \
 		"$TERMUX_PREFIX/share/applications/chromium.desktop" \
 		"$TERMUX_PREFIX/share/man/man1/chromium.1"

@@ -3,7 +3,7 @@ TERMUX_PKG_DESCRIPTION="Utilities to find files meeting specified criteria and p
 TERMUX_PKG_LICENSE="GPL-3.0"
 TERMUX_PKG_MAINTAINER="@termux"
 TERMUX_PKG_VERSION=4.11.0
-TERMUX_PKG_SRCURL=https://mirrors.kernel.org/gnu/findutils/findutils-${TERMUX_PKG_VERSION}.tar.xz
+TERMUX_PKG_SRCURL="https://mirrors.kernel.org/gnu/findutils/findutils-${TERMUX_PKG_VERSION}.tar.xz"
 TERMUX_PKG_SHA256=bfd19cb06cc71f3352d567e90284d8cdac02ac89774bbeadf0b533b0c11432fd
 TERMUX_PKG_DEPENDS="libandroid-support"
 TERMUX_PKG_ESSENTIAL=true
@@ -15,7 +15,7 @@ SORT_SUPPORTS_Z=yes
 SORT=$TERMUX_PREFIX/bin/sort
 "
 
-# Remove locale and updatedb which in Termux is provided by mlocate:
+# Remove locale and updatedb which in Termux is provided by plocate:
 TERMUX_PKG_RM_AFTER_INSTALL="
 bin/locate
 bin/updatedb

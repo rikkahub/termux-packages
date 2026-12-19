@@ -2,9 +2,9 @@ TERMUX_PKG_HOMEPAGE=https://github.com/fastfetch-cli/fastfetch
 TERMUX_PKG_DESCRIPTION="A maintained, feature-rich and performance oriented, neofetch like system information tool"
 TERMUX_PKG_LICENSE="MIT"
 TERMUX_PKG_MAINTAINER="@termux"
-TERMUX_PKG_VERSION="2.70.0"
-TERMUX_PKG_SRCURL=https://github.com/fastfetch-cli/fastfetch/archive/refs/tags/${TERMUX_PKG_VERSION}.tar.gz
-TERMUX_PKG_SHA256=8aa01bd3faff2be1d94f231d76489ce6d9f781f51f6e93eafe82359d6d8669af
+TERMUX_PKG_VERSION="2.73.0"
+TERMUX_PKG_SRCURL="https://github.com/fastfetch-cli/fastfetch/archive/refs/tags/${TERMUX_PKG_VERSION}.tar.gz"
+TERMUX_PKG_SHA256=26c1ad3fd414ee645ac5a32daca853bca26d14148c65609c68d7b227a0c1864c
 TERMUX_PKG_BUILD_DEPENDS="chafa, dbus, freetype, glib, imagemagick, libandroid-wordexp-static, libelf, libxcb, libxrandr, mesa-dev, ocl-icd, opencl-headers, pulseaudio, vulkan-headers, vulkan-loader-generic, zlib"
 TERMUX_PKG_AUTO_UPDATE=true
 TERMUX_PKG_EXTRA_CONFIGURE_ARGS="
@@ -12,3 +12,10 @@ TERMUX_PKG_EXTRA_CONFIGURE_ARGS="
 -DTARGET_DIR_ROOT=${TERMUX_PREFIX}
 -DTARGET_DIR_USR=${TERMUX_PREFIX}
 "
+
+termux_step_pre_configure() {
+	# All referenced AImageDecoder_* / AndroidBitmap_compress symbols in libjnigraphics.so
+	# are API 30+ weak symbols when targeting API < 30, so -Wl,--as-needed drops
+	# libjnigraphics.so from DT_NEEDED and calls jump to NULL on API >= 30.
+	LDFLAGS+=" -Wl,--no-as-needed,-ljnigraphics,--as-needed"
+}

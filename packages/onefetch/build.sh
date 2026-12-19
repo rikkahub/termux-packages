@@ -2,9 +2,9 @@ TERMUX_PKG_HOMEPAGE=https://onefetch.dev/
 TERMUX_PKG_DESCRIPTION="A command-line Git information tool written in Rust"
 TERMUX_PKG_LICENSE="MIT"
 TERMUX_PKG_MAINTAINER="@termux"
-TERMUX_PKG_VERSION="3.0.0"
-TERMUX_PKG_SRCURL=https://github.com/o2sh/onefetch/archive/refs/tags/${TERMUX_PKG_VERSION}.tar.gz
-TERMUX_PKG_SHA256=2877f2473120b41a33d03cc09bcded9ff4280951dfe447c1709df45b029e6e8b
+TERMUX_PKG_VERSION="3.4.0"
+TERMUX_PKG_SRCURL="https://github.com/o2sh/onefetch/archive/refs/tags/${TERMUX_PKG_VERSION}.tar.gz"
+TERMUX_PKG_SHA256=2f265a3bfbf75a0dbe8bec3a0cb29b89b0f00f9a10473876c7214cefafa9aa3d
 TERMUX_PKG_AUTO_UPDATE=true
 TERMUX_PKG_BUILD_IN_SRC=true
 
@@ -22,7 +22,7 @@ termux_step_pre_configure() {
 }
 
 termux_step_make() {
-	cargo build \
+	env -u CFLAGS cargo build \
 		--jobs $TERMUX_PKG_MAKE_PROCESSES \
 		--target $CARGO_TARGET_NAME \
 		--release

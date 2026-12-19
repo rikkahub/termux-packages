@@ -2,13 +2,13 @@ TERMUX_PKG_HOMEPAGE=https://github.com/zeux/volk
 TERMUX_PKG_DESCRIPTION="Meta loader for Vulkan API"
 TERMUX_PKG_LICENSE="MIT"
 TERMUX_PKG_MAINTAINER="@termux"
-TERMUX_PKG_VERSION="1.4.350"
-TERMUX_PKG_SRCURL="https://github.com/zeux/volk/archive/refs/tags/${TERMUX_PKG_VERSION}.tar.gz"
-TERMUX_PKG_SHA256=e47c6efe5294bb03729a976b385864bba5daf46ec60f0bdea11e1d1446345f9a
+TERMUX_PKG_VERSION="1.4.370"
+TERMUX_PKG_SRCURL="https://github.com/zeux/volk/archive/refs/tags/vulkan-sdk-${TERMUX_PKG_VERSION}.0.tar.gz"
+TERMUX_PKG_SHA256=95a1baa6c87a59da748f16a8aa96e44e6b2a5ae37d5e4969d6a00f39a0024292
 TERMUX_PKG_BUILD_DEPENDS="vulkan-headers, vulkan-loader-generic"
 TERMUX_PKG_NO_STATICSPLIT=true
 TERMUX_PKG_AUTO_UPDATE=true
-TERMUX_PKG_UPDATE_TAG_TYPE="latest-release-tag"
+TERMUX_PKG_UPDATE_VERSION_REGEXP='^vulkan-sdk-\K\d+\.\d+\.\d+'
 TERMUX_PKG_EXTRA_CONFIGURE_ARGS="
 -DVOLK_INSTALL=ON
 "

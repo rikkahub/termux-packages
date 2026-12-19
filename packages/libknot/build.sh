@@ -2,12 +2,13 @@ TERMUX_PKG_HOMEPAGE=https://www.knot-dns.cz/
 TERMUX_PKG_DESCRIPTION="Knot DNS libraries"
 TERMUX_PKG_LICENSE="GPL-3.0"
 TERMUX_PKG_MAINTAINER="@termux"
-TERMUX_PKG_VERSION="3.6.1"
-TERMUX_PKG_SRCURL=https://secure.nic.cz/files/knot-dns/knot-${TERMUX_PKG_VERSION}.tar.xz
-TERMUX_PKG_SHA256=9af5818f6b53f8a387e013676a308d5c932bdb469d47f1ca926e1842badea75e
+TERMUX_PKG_VERSION="3.6.3"
+TERMUX_PKG_SRCURL="https://secure.nic.cz/files/knot-dns/knot-${TERMUX_PKG_VERSION}.tar.xz"
+TERMUX_PKG_SHA256=f757bdb6fe77c9818c503b7bdd6f7e11618cd26b4bcc00dbadb314b3b5fbfcdd
 TERMUX_PKG_AUTO_UPDATE=true
 TERMUX_PKG_DEPENDS="libgnutls, liblmdb"
 TERMUX_PKG_EXTRA_CONFIGURE_ARGS="
+ac_cv_func_gnutls_pubkey_import_mldsa_raw=no
 --disable-daemon
 --disable-modules
 --enable-utilities

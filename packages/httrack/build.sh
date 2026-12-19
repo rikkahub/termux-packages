@@ -1,10 +1,11 @@
-TERMUX_PKG_HOMEPAGE=http://www.httrack.com
+TERMUX_PKG_HOMEPAGE="https://www.httrack.com/"
 TERMUX_PKG_DESCRIPTION="It allows you to download a World Wide Web site from the Internet"
 TERMUX_PKG_LICENSE="GPL-3.0"
 TERMUX_PKG_MAINTAINER="@termux"
-TERMUX_PKG_VERSION="3.50.5"
-TERMUX_PKG_SRCURL=https://github.com/xroche/httrack/releases/download/${TERMUX_PKG_VERSION}/httrack-${TERMUX_PKG_VERSION}.tar.gz
-TERMUX_PKG_SHA256=4a017e8311035ec02ee2947e14022a5f1291c86c7e67e98ee762c9486f0db39d
+TERMUX_PKG_VERSION="3.52.0"
+TERMUX_PKG_REVISION=1
+TERMUX_PKG_SRCURL="https://github.com/xroche/httrack/releases/download/${TERMUX_PKG_VERSION}/httrack-${TERMUX_PKG_VERSION}.tar.gz"
+TERMUX_PKG_SHA256=b88b280c56de520ff0dc4edee2c678bc1ad3a7fd8538021754d78b9469ccb6c2
 TERMUX_PKG_AUTO_UPDATE=true
 TERMUX_PKG_DEPENDS="httrack-data, libandroid-execinfo, libiconv, openssl, zlib"
 TERMUX_PKG_BREAKS="httrack-dev"
